@@ -17,3 +17,8 @@ test('that imported views can contain imported views', () => {
   const output = dispense('./test/views/nested-import.html', {});
   expect(output).toEqual(html);
 });
+
+test('that files can be imported across directories', () => {
+  const output = dispense('./test/views/nested/lower/lower.html', {});
+  expect(output).toEqual('<div>higher lower</div>\n');
+});

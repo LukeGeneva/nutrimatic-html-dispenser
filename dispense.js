@@ -2,9 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { render } = require('./render');
 
-const IMPORT_REGEX = /\{\{\s*import (\w+\.html)\s*\}\}/g;
+const IMPORT_REGEX = /\{\{\s*import\s+([^\s}]+\.html)\s*\}\}/g;
+
 const IMPORT_WITH_CONTENT_REGEX =
-  /\{\{\s*import\s+((\w+|\-+|_+)*.html)\s*\}\}\s*((.|\s)*)\{\{\s*\/\1\s*\}\}/g;
+  /\{\{\s*import\s+([^\s}]+\.html)\s*\}\}\s*((.|\s)*)\{\{\s*\/\1\s*\}\}/g;
 
 function dispense(filepath, options) {
   let content = fs.readFileSync(filepath, 'utf-8');
@@ -15,10 +16,12 @@ function dispense(filepath, options) {
   for (let i of importsWithContent) {
     const source = i.at(0);
     const file = i.at(1);
-    const innerContent = i.at(3);
-    const importFilePath = path.join(dir, file);
-    const importContents = fs.readFileSync(importFilePath);
-    content = content.replace(source, importContents.toString());
+    const innerContent = i.at(2);
+
+    const importFilePath = path.resolve(dir, file);
+    const importContents = fs.readFileSync(importFilePath, 'utf-8');
+
+    content = content.replace(source, importContents);
     content = content.replaceAll(/\{\{\s*\}\}/g, innerContent);
   }
 
@@ -27,13 +30,14 @@ function dispense(filepath, options) {
   for (let i of imports) {
     const source = i.at(0);
     const file = i.at(1);
-    const importFilePath = path.join(dir, file);
-    const importContents = fs.readFileSync(importFilePath);
-    content = content.replace(source, importContents.toString());
+
+    const importFilePath = path.resolve(dir, file);
+    const importContents = fs.readFileSync(importFilePath, 'utf-8');
+
+    content = content.replace(source, importContents);
   }
 
-  const rendered = render(content, options);
-  return rendered;
+  return render(content, options);
 }
 
 module.exports = { dispense };
